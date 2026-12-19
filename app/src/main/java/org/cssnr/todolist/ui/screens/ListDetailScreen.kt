@@ -138,14 +138,16 @@ private fun groupSuggestions(
         add(SuggestionRow.Exact(trimmed))
     }
     if (showCategories) {
-        var lastCategory: String? = null
+        val groups = linkedMapOf<String, MutableList<CatalogSuggestion>>()
+        val displayNames = mutableMapOf<String, String>()
         for (suggestion in suggestions) {
-            val category = suggestion.categoryName
-            if (category != lastCategory) {
-                add(SuggestionRow.Header(category))
-                lastCategory = category
-            }
-            add(SuggestionRow.Suggestion(suggestion))
+            val key = suggestion.categoryName.lowercase()
+            groups.getOrPut(key) { mutableListOf() }.add(suggestion)
+            displayNames.putIfAbsent(key, suggestion.categoryName)
+        }
+        for ((key, grouped) in groups) {
+            add(SuggestionRow.Header(displayNames.getValue(key)))
+            grouped.forEach { add(SuggestionRow.Suggestion(it)) }
         }
     } else {
         suggestions.forEach { add(SuggestionRow.Suggestion(it)) }
@@ -153,14 +155,17 @@ private fun groupSuggestions(
 }
 
 private fun groupItems(items: List<TodoItemEntity>): List<ItemRow> = buildList {
-    var lastCategory: String? = null
+    val groups = linkedMapOf<String, MutableList<TodoItemEntity>>()
+    val displayNames = mutableMapOf<String, String>()
     for (item in items) {
-        val category = item.category ?: UNCATEGORIZED
-        if (!category.equals(lastCategory, ignoreCase = true)) {
-            add(ItemRow.Header(category))
-            lastCategory = category
-        }
-        add(ItemRow.Item(item))
+        val raw = item.category?.takeIf { it.isNotBlank() } ?: UNCATEGORIZED
+        val key = raw.lowercase()
+        groups.getOrPut(key) { mutableListOf() }.add(item)
+        displayNames.putIfAbsent(key, raw)
+    }
+    for ((key, grouped) in groups) {
+        add(ItemRow.Header(displayNames.getValue(key)))
+        grouped.forEach { add(ItemRow.Item(it)) }
     }
 }
 
