@@ -22,6 +22,9 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
@@ -49,11 +52,13 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.SearchBar
 import androidx.compose.material3.SearchBarDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
@@ -70,10 +75,15 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardCapitalization
+import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
@@ -204,6 +214,7 @@ fun ListDetailRoute(
     val suggestions by viewModel.suggestions.collectAsStateWithLifecycle()
     val showSearchCategories by viewModel.showSearchCategories.collectAsStateWithLifecycle()
     val fullWidthStrikethrough by viewModel.fullWidthStrikethrough.collectAsStateWithLifecycle()
+    val titleCaseInput by viewModel.titleCaseInput.collectAsStateWithLifecycle()
     var isAiAvailable by remember { mutableStateOf(false) }
 
     LaunchedEffect(Unit) {
@@ -222,6 +233,7 @@ fun ListDetailRoute(
         suggestions = suggestions,
         showSearchCategories = showSearchCategories,
         fullWidthStrikethrough = fullWidthStrikethrough,
+        titleCaseInput = titleCaseInput,
         isAiAvailable = isAiAvailable,
         onBack = onBack,
         onQueryChange = viewModel::setQuery,
@@ -248,6 +260,7 @@ fun ListDetailScreen(
     suggestions: List<CatalogSuggestion>,
     showSearchCategories: Boolean,
     fullWidthStrikethrough: Boolean,
+    titleCaseInput: Boolean,
     isAiAvailable: Boolean,
     onBack: () -> Unit,
     onQueryChange: (String) -> Unit,
@@ -425,38 +438,73 @@ fun ListDetailScreen(
                     modifier = Modifier.weight(1f),
                     windowInsets = WindowInsets(0),
                     inputField = {
-                        SearchBarDefaults.InputField(
-                            query = query,
-                            onQueryChange = { newQuery ->
+                        val colors = SearchBarDefaults.inputFieldColors()
+                        val interactionSource = remember { MutableInteractionSource() }
+                        BasicTextField(
+                            value = query,
+                            onValueChange = { newQuery ->
                                 onQueryChange(newQuery)
                                 if (newQuery.isNotBlank()) {
                                     expanded = true
                                 }
                             },
-                            onSearch = {
-                                if (query.isNotBlank()) {
-                                    onAddItem(query.trim(), null)
-                                    onQueryChange("")
-                                    expanded = false
-                                    keyboardController?.hide()
-                                }
-                            },
-                            expanded = expanded,
-                            onExpandedChange = { expanded = it && query.isNotBlank() },
-                            placeholder = { Text("Search to add an item") },
-                            trailingIcon = {
-                                if (expanded) {
-                                    IconButton(onClick = {
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .heightIn(min = SearchBarDefaults.InputFieldHeight),
+                            singleLine = true,
+                            textStyle = LocalTextStyle.current.merge(
+                                TextStyle(color = MaterialTheme.colorScheme.onSurface)
+                            ),
+                            cursorBrush = SolidColor(colors.cursorColor(isError = false)),
+                            keyboardOptions = KeyboardOptions(
+                                capitalization = if (titleCaseInput) {
+                                    KeyboardCapitalization.Words
+                                } else {
+                                    KeyboardCapitalization.None
+                                },
+                                imeAction = ImeAction.Search,
+                            ),
+                            keyboardActions = KeyboardActions(
+                                onSearch = {
+                                    if (query.isNotBlank()) {
+                                        onAddItem(query.trim(), null)
                                         onQueryChange("")
                                         expanded = false
                                         keyboardController?.hide()
-                                    }) {
-                                        Icon(
-                                            imageVector = Icons.Filled.Close,
-                                            contentDescription = "Close search",
-                                        )
                                     }
-                                }
+                                },
+                            ),
+                            interactionSource = interactionSource,
+                            decorationBox = @Composable { innerTextField ->
+                                TextFieldDefaults.DecorationBox(
+                                    value = query,
+                                    innerTextField = innerTextField,
+                                    enabled = true,
+                                    singleLine = true,
+                                    visualTransformation = VisualTransformation.None,
+                                    interactionSource = interactionSource,
+                                    placeholder = { Text("Search to add an item") },
+                                    trailingIcon = if (expanded) {
+                                        {
+                                            IconButton(onClick = {
+                                                onQueryChange("")
+                                                expanded = false
+                                                keyboardController?.hide()
+                                            }) {
+                                                Icon(
+                                                    imageVector = Icons.Filled.Close,
+                                                    contentDescription = "Close search",
+                                                )
+                                            }
+                                        }
+                                    } else {
+                                        null
+                                    },
+                                    shape = SearchBarDefaults.inputFieldShape,
+                                    colors = colors,
+                                    contentPadding = TextFieldDefaults.contentPaddingWithoutLabel(),
+                                    container = {},
+                                )
                             },
                         )
                     },
@@ -944,6 +992,7 @@ fun ListDetailScreenPreview() {
             suggestions = emptyList(),
             showSearchCategories = true,
             fullWidthStrikethrough = false,
+            titleCaseInput = true,
             isAiAvailable = true,
             onBack = {},
             onQueryChange = {},
@@ -996,6 +1045,7 @@ fun ListDetailScreenItemsPreview() {
             suggestions = emptyList(),
             showSearchCategories = true,
             fullWidthStrikethrough = false,
+            titleCaseInput = true,
             isAiAvailable = false,
             onBack = {},
             onQueryChange = {},

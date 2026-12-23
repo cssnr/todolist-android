@@ -13,6 +13,7 @@ import org.cssnr.todolist.data.SettingsRepository
 data class SettingsState(
     val autoOpenLastList: Boolean = true,
     val showSearchCategories: Boolean = true,
+    val titleCaseInput: Boolean = true,
     val searchStartOfWordsOnly: Boolean = false,
     val fullWidthStrikethrough: Boolean = false,
     val dynamicColor: Boolean = true,
@@ -40,14 +41,21 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
         ) { dynamicColor, seedHue, crashReporting ->
             Triple(dynamicColor, seedHue, crashReporting)
         },
-        settingsRepository.crashDisableCount,
-        settingsRepository.searchStartOfWordsOnly,
-    ) { prefs, appearance, crashDisableCount, searchStartOfWordsOnly ->
+        combine(
+            settingsRepository.crashDisableCount,
+            settingsRepository.searchStartOfWordsOnly,
+            settingsRepository.titleCaseInput,
+        ) { crashDisableCount, searchStartOfWordsOnly, titleCaseInput ->
+            Triple(crashDisableCount, searchStartOfWordsOnly, titleCaseInput)
+        },
+    ) { prefs, appearance, misc ->
         val (autoOpenLastList, showSearchCategories, fullWidthStrikethrough) = prefs
         val (dynamicColor, seedHue, crashReporting) = appearance
+        val (crashDisableCount, searchStartOfWordsOnly, titleCaseInput) = misc
         SettingsState(
             autoOpenLastList = autoOpenLastList,
             showSearchCategories = showSearchCategories,
+            titleCaseInput = titleCaseInput,
             searchStartOfWordsOnly = searchStartOfWordsOnly,
             fullWidthStrikethrough = fullWidthStrikethrough,
             dynamicColor = dynamicColor,
@@ -70,6 +78,12 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
     fun setShowSearchCategories(enabled: Boolean) {
         viewModelScope.launch {
             settingsRepository.setShowSearchCategories(enabled)
+        }
+    }
+
+    fun setTitleCaseInput(enabled: Boolean) {
+        viewModelScope.launch {
+            settingsRepository.setTitleCaseInput(enabled)
         }
     }
 

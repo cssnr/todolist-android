@@ -140,6 +140,13 @@ class ListDetailViewModel(
             initialValue = false,
         )
 
+    val titleCaseInput: StateFlow<Boolean> = settingsRepository.titleCaseInput
+        .stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.WhileSubscribed(5_000),
+            initialValue = true,
+        )
+
     init {
         viewModelScope.launch { catalogRepository.ensureSeeded() }
     }

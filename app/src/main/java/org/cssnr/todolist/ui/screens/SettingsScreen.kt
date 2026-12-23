@@ -24,6 +24,7 @@ import androidx.compose.material.icons.filled.FormatStrikethrough
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Palette
 import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.filled.Title
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
@@ -78,6 +79,7 @@ fun SettingsRoute(
         settings = current,
         onAutoOpenLastListChange = viewModel::setAutoOpenLastList,
         onShowSearchCategoriesChange = viewModel::setShowSearchCategories,
+        onTitleCaseInputChange = viewModel::setTitleCaseInput,
         onSearchStartOfWordsOnlyChange = viewModel::setSearchStartOfWordsOnly,
         onFullWidthStrikethroughChange = viewModel::setFullWidthStrikethrough,
         onDynamicChange = viewModel::setDynamicColor,
@@ -99,6 +101,7 @@ fun SettingsScreen(
     settings: SettingsState,
     onAutoOpenLastListChange: (Boolean) -> Unit,
     onShowSearchCategoriesChange: (Boolean) -> Unit,
+    onTitleCaseInputChange: (Boolean) -> Unit,
     onSearchStartOfWordsOnlyChange: (Boolean) -> Unit,
     onFullWidthStrikethroughChange: (Boolean) -> Unit,
     onDynamicChange: (Boolean) -> Unit,
@@ -137,6 +140,13 @@ fun SettingsScreen(
                         summary = stringResource(R.string.settings_show_search_categories_summary),
                         checked = settings.showSearchCategories,
                         onCheckedChange = onShowSearchCategoriesChange,
+                    ),
+                    SettingsTile.Toggle(
+                        icon = rememberVectorPainter(Icons.Filled.Title),
+                        title = stringResource(R.string.settings_title_case_input),
+                        summary = stringResource(R.string.settings_title_case_input_summary),
+                        checked = settings.titleCaseInput,
+                        onCheckedChange = onTitleCaseInputChange,
                     ),
                     SettingsTile.Toggle(
                         icon = rememberVectorPainter(Icons.Filled.Search),
@@ -344,6 +354,7 @@ fun SettingsScreenPreview() {
             settings = SettingsState(
                 autoOpenLastList = true,
                 showSearchCategories = true,
+                titleCaseInput = true,
                 searchStartOfWordsOnly = false,
                 fullWidthStrikethrough = false,
                 dynamicColor = false,
@@ -352,6 +363,7 @@ fun SettingsScreenPreview() {
             ),
             onAutoOpenLastListChange = {},
             onShowSearchCategoriesChange = {},
+            onTitleCaseInputChange = {},
             onSearchStartOfWordsOnlyChange = {},
             onFullWidthStrikethroughChange = {},
             onDynamicChange = {},
