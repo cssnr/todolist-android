@@ -14,6 +14,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import org.cssnr.todolist.data.SettingsRepository
+import org.cssnr.todolist.data.ThemeMode
 import org.cssnr.todolist.ui.TodoListApp
 import org.cssnr.todolist.ui.theme.TodoListTheme
 import org.cssnr.todolist.ui.viewmodel.SettingsViewModel
@@ -39,6 +40,8 @@ class MainActivity : ComponentActivity() {
             TodoListTheme(
                 dynamic = settings?.dynamicColor ?: true,
                 seedHue = settings?.seedHue ?: SettingsRepository.DEFAULT_SEED_HUE,
+                themeMode = settings?.themeMode ?: ThemeMode.SYSTEM,
+                pureBlack = settings?.pureBlack ?: false,
             ) {
                 Surface(modifier = Modifier.fillMaxSize()) {
                     TodoListApp()

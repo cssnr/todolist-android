@@ -9,6 +9,7 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import org.cssnr.todolist.data.SettingsRepository
+import org.cssnr.todolist.data.ThemeMode
 
 data class SettingsState(
     val autoOpenLastList: Boolean = true,
@@ -18,6 +19,8 @@ data class SettingsState(
     val fullWidthStrikethrough: Boolean = false,
     val dynamicColor: Boolean = true,
     val seedHue: Float = SettingsRepository.DEFAULT_SEED_HUE,
+    val themeMode: ThemeMode = ThemeMode.SYSTEM,
+    val pureBlack: Boolean = false,
     val crashReporting: Boolean = true,
     val crashDisableCount: Int = 0,
 )
@@ -37,21 +40,28 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
         combine(
             settingsRepository.dynamicColor,
             settingsRepository.seedHue,
-            settingsRepository.crashReporting,
-        ) { dynamicColor, seedHue, crashReporting ->
-            Triple(dynamicColor, seedHue, crashReporting)
+            settingsRepository.themeMode,
+        ) { dynamicColor, seedHue, themeMode ->
+            Triple(dynamicColor, seedHue, themeMode)
         },
         combine(
+            settingsRepository.pureBlack,
+            settingsRepository.crashReporting,
             settingsRepository.crashDisableCount,
+        ) { pureBlack, crashReporting, crashDisableCount ->
+            Triple(pureBlack, crashReporting, crashDisableCount)
+        },
+        combine(
             settingsRepository.searchStartOfWordsOnly,
             settingsRepository.titleCaseInput,
-        ) { crashDisableCount, searchStartOfWordsOnly, titleCaseInput ->
-            Triple(crashDisableCount, searchStartOfWordsOnly, titleCaseInput)
+        ) { searchStartOfWordsOnly, titleCaseInput ->
+            searchStartOfWordsOnly to titleCaseInput
         },
-    ) { prefs, appearance, misc ->
+    ) { prefs, appearance, other, misc ->
         val (autoOpenLastList, showSearchCategories, fullWidthStrikethrough) = prefs
-        val (dynamicColor, seedHue, crashReporting) = appearance
-        val (crashDisableCount, searchStartOfWordsOnly, titleCaseInput) = misc
+        val (dynamicColor, seedHue, themeMode) = appearance
+        val (pureBlack, crashReporting, crashDisableCount) = other
+        val (searchStartOfWordsOnly, titleCaseInput) = misc
         SettingsState(
             autoOpenLastList = autoOpenLastList,
             showSearchCategories = showSearchCategories,
@@ -60,6 +70,8 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
             fullWidthStrikethrough = fullWidthStrikethrough,
             dynamicColor = dynamicColor,
             seedHue = seedHue,
+            themeMode = themeMode,
+            pureBlack = pureBlack,
             crashReporting = crashReporting,
             crashDisableCount = crashDisableCount,
         )
@@ -108,6 +120,18 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
     fun setSeedHue(hue: Float) {
         viewModelScope.launch {
             settingsRepository.setSeedHue(hue)
+        }
+    }
+
+    fun setThemeMode(mode: ThemeMode) {
+        viewModelScope.launch {
+            settingsRepository.setThemeMode(mode)
+        }
+    }
+
+    fun setPureBlack(enabled: Boolean) {
+        viewModelScope.launch {
+            settingsRepository.setPureBlack(enabled)
         }
     }
 
