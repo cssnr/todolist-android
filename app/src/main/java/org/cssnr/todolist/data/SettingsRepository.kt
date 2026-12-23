@@ -23,6 +23,7 @@ class SettingsRepository(private val context: Context) {
         val AUTO_OPEN_LAST_LIST = booleanPreferencesKey("auto_open_last_list")
         val LAST_OPENED_LIST_ID = longPreferencesKey("last_opened_list_id")
         val SHOW_SEARCH_CATEGORIES = booleanPreferencesKey("show_search_categories")
+        val TITLE_CASE_INPUT = booleanPreferencesKey("title_case_input")
         val SEARCH_START_OF_WORDS_ONLY = booleanPreferencesKey("search_start_of_words_only")
         val FULL_WIDTH_STRIKETHROUGH = booleanPreferencesKey("full_width_strikethrough")
         val DYNAMIC_COLOR = booleanPreferencesKey("dynamic_color")
@@ -43,6 +44,9 @@ class SettingsRepository(private val context: Context) {
 
     val showSearchCategories: Flow<Boolean> = context.settingsDataStore.data
         .map { preferences -> preferences[Keys.SHOW_SEARCH_CATEGORIES] ?: true }
+
+    val titleCaseInput: Flow<Boolean> = context.settingsDataStore.data
+        .map { preferences -> preferences[Keys.TITLE_CASE_INPUT] ?: true }
 
     val searchStartOfWordsOnly: Flow<Boolean> = context.settingsDataStore.data
         .map { preferences -> preferences[Keys.SEARCH_START_OF_WORDS_ONLY] ?: false }
@@ -87,6 +91,12 @@ class SettingsRepository(private val context: Context) {
     suspend fun setShowSearchCategories(enabled: Boolean) {
         context.settingsDataStore.edit { preferences ->
             preferences[Keys.SHOW_SEARCH_CATEGORIES] = enabled
+        }
+    }
+
+    suspend fun setTitleCaseInput(enabled: Boolean) {
+        context.settingsDataStore.edit { preferences ->
+            preferences[Keys.TITLE_CASE_INPUT] = enabled
         }
     }
 
