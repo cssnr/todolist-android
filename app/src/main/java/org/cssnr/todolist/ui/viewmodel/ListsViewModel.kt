@@ -33,15 +33,23 @@ class ListsViewModel(application: Application) : AndroidViewModel(application) {
             initialValue = false,
         )
 
+    val selectListAfterAdd: StateFlow<Boolean> = settingsRepository.selectListAfterAdd
+        .stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.WhileSubscribed(5_000),
+            initialValue = true,
+        )
+
     fun onOpenList(listId: Long) {
         viewModelScope.launch {
             settingsRepository.setLastOpenedListId(listId)
         }
     }
 
-    fun addList(name: String) {
+    fun addList(name: String, onCreated: (Long) -> Unit = {}) {
         viewModelScope.launch {
-            repository.addList(name)
+            val id = repository.addList(name)
+            onCreated(id)
         }
     }
 

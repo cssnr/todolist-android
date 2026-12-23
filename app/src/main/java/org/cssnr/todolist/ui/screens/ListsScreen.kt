@@ -70,6 +70,7 @@ fun ListsRoute(
 ) {
     val lists by viewModel.lists.collectAsStateWithLifecycle()
     val listsLoaded by viewModel.listsLoaded.collectAsStateWithLifecycle()
+    val selectListAfterAdd by viewModel.selectListAfterAdd.collectAsStateWithLifecycle()
 
     LaunchedEffect(listsLoaded) {
         if (listsLoaded) onLoaded()
@@ -81,7 +82,14 @@ fun ListsRoute(
             viewModel.onOpenList(listId)
             onOpenList(listId)
         },
-        onAddList = viewModel::addList,
+        onAddList = { name ->
+            viewModel.addList(name) { newId ->
+                if (selectListAfterAdd) {
+                    viewModel.onOpenList(newId)
+                    onOpenList(newId)
+                }
+            }
+        },
         onRenameList = viewModel::renameList,
         onDeleteList = viewModel::deleteList,
     )
@@ -291,6 +299,13 @@ private fun AddListDialog(
     var name by rememberSaveable { mutableStateOf("") }
     val trimmedName = name.trim()
     val nameTaken = trimmedName.isNotEmpty() && isNameTaken(trimmedName)
+    val focusRequester = remember { FocusRequester() }
+    val keyboardController = LocalSoftwareKeyboardController.current
+
+    LaunchedEffect(Unit) {
+        focusRequester.requestFocus()
+        keyboardController?.show()
+    }
 
     AlertDialog(
         onDismissRequest = onDismiss,
@@ -299,6 +314,7 @@ private fun AddListDialog(
             OutlinedTextField(
                 value = name,
                 onValueChange = { name = it },
+                modifier = Modifier.focusRequester(focusRequester),
                 label = { Text("Name") },
                 singleLine = true,
                 keyboardOptions = KeyboardOptions(

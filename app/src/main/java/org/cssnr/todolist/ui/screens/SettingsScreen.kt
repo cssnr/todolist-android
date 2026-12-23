@@ -19,6 +19,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ExitToApp
+import androidx.compose.material.icons.filled.AddCircle
 import androidx.compose.material.icons.filled.BugReport
 import androidx.compose.material.icons.filled.Category
 import androidx.compose.material.icons.filled.Contrast
@@ -85,6 +86,7 @@ fun SettingsRoute(
     SettingsScreen(
         settings = current,
         onAutoOpenLastListChange = viewModel::setAutoOpenLastList,
+        onSelectListAfterAddChange = viewModel::setSelectListAfterAdd,
         onShowSearchCategoriesChange = viewModel::setShowSearchCategories,
         onTitleCaseInputChange = viewModel::setTitleCaseInput,
         onSearchStartOfWordsOnlyChange = viewModel::setSearchStartOfWordsOnly,
@@ -109,6 +111,7 @@ fun SettingsRoute(
 fun SettingsScreen(
     settings: SettingsState,
     onAutoOpenLastListChange: (Boolean) -> Unit,
+    onSelectListAfterAddChange: (Boolean) -> Unit,
     onShowSearchCategoriesChange: (Boolean) -> Unit,
     onTitleCaseInputChange: (Boolean) -> Unit,
     onSearchStartOfWordsOnlyChange: (Boolean) -> Unit,
@@ -150,6 +153,13 @@ fun SettingsScreen(
                         summary = stringResource(R.string.settings_auto_open_last_list_summary),
                         checked = settings.autoOpenLastList,
                         onCheckedChange = onAutoOpenLastListChange,
+                    ),
+                    SettingsTile.Toggle(
+                        icon = rememberVectorPainter(Icons.Filled.AddCircle),
+                        title = stringResource(R.string.settings_select_list_after_add),
+                        summary = stringResource(R.string.settings_select_list_after_add_summary),
+                        checked = settings.selectListAfterAdd,
+                        onCheckedChange = onSelectListAfterAddChange,
                     ),
                     SettingsTile.Toggle(
                         icon = rememberVectorPainter(Icons.Filled.Category),
@@ -417,6 +427,7 @@ fun SettingsScreenPreview() {
         SettingsScreen(
             settings = SettingsState(
                 autoOpenLastList = true,
+                selectListAfterAdd = true,
                 showSearchCategories = true,
                 titleCaseInput = true,
                 searchStartOfWordsOnly = false,
@@ -428,6 +439,7 @@ fun SettingsScreenPreview() {
                 crashReporting = true,
             ),
             onAutoOpenLastListChange = {},
+            onSelectListAfterAddChange = {},
             onShowSearchCategoriesChange = {},
             onTitleCaseInputChange = {},
             onSearchStartOfWordsOnlyChange = {},

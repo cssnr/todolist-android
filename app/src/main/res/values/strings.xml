@@ -19,6 +19,8 @@
     <string name="settings_group_debug">Debug</string>
     <string name="settings_auto_open_last_list">Auto Open Last List</string>
     <string name="settings_auto_open_last_list_summary">Open your last list on launch</string>
+    <string name="settings_select_list_after_add">Open List After Add</string>
+    <string name="settings_select_list_after_add_summary">Select list after creating</string>
     <string name="settings_show_search_categories">Show Search Categories</string>
     <string name="settings_show_search_categories_summary">Show categories in suggestions</string>
     <string name="settings_title_case_input">Title Case Input</string>
