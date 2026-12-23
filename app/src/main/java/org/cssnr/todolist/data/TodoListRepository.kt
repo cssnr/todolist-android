@@ -47,8 +47,8 @@ class TodoListRepository(private val dao: TodoListDao) {
             }
         }
 
-    suspend fun addList(name: String) {
-        dao.insert(TodoListEntity(name = name))
+    suspend fun addList(name: String): Long {
+        return dao.insert(TodoListEntity(name = name.trim()))
     }
 
     suspend fun addItem(listId: Long, text: String, category: String? = null) {

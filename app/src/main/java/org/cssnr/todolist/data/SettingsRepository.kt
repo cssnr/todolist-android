@@ -33,6 +33,7 @@ class SettingsRepository(private val context: Context) {
 
     private object Keys {
         val AUTO_OPEN_LAST_LIST = booleanPreferencesKey("auto_open_last_list")
+        val SELECT_LIST_AFTER_ADD = booleanPreferencesKey("select_list_after_add")
         val LAST_OPENED_LIST_ID = longPreferencesKey("last_opened_list_id")
         val SHOW_SEARCH_CATEGORIES = booleanPreferencesKey("show_search_categories")
         val TITLE_CASE_INPUT = booleanPreferencesKey("title_case_input")
@@ -52,6 +53,9 @@ class SettingsRepository(private val context: Context) {
 
     val autoOpenLastList: Flow<Boolean> = context.settingsDataStore.data
         .map { preferences -> preferences[Keys.AUTO_OPEN_LAST_LIST] ?: true }
+
+    val selectListAfterAdd: Flow<Boolean> = context.settingsDataStore.data
+        .map { preferences -> preferences[Keys.SELECT_LIST_AFTER_ADD] ?: true }
 
     val lastOpenedListId: Flow<Long?> = context.settingsDataStore.data
         .map { preferences -> preferences[Keys.LAST_OPENED_LIST_ID] }
@@ -105,6 +109,12 @@ class SettingsRepository(private val context: Context) {
     suspend fun setAutoOpenLastList(enabled: Boolean) {
         context.settingsDataStore.edit { preferences ->
             preferences[Keys.AUTO_OPEN_LAST_LIST] = enabled
+        }
+    }
+
+    suspend fun setSelectListAfterAdd(enabled: Boolean) {
+        context.settingsDataStore.edit { preferences ->
+            preferences[Keys.SELECT_LIST_AFTER_ADD] = enabled
         }
     }
 

@@ -13,6 +13,7 @@ import org.cssnr.todolist.data.ThemeMode
 
 data class SettingsState(
     val autoOpenLastList: Boolean = true,
+    val selectListAfterAdd: Boolean = true,
     val showSearchCategories: Boolean = true,
     val titleCaseInput: Boolean = true,
     val searchStartOfWordsOnly: Boolean = false,
@@ -32,38 +33,40 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
     val settings: StateFlow<SettingsState?> = combine(
         combine(
             settingsRepository.autoOpenLastList,
+            settingsRepository.selectListAfterAdd,
             settingsRepository.showSearchCategories,
-            settingsRepository.fullWidthStrikethrough,
-        ) { autoOpenLastList, showSearchCategories, fullWidthStrikethrough ->
-            Triple(autoOpenLastList, showSearchCategories, fullWidthStrikethrough)
+        ) { autoOpenLastList, selectListAfterAdd, showSearchCategories ->
+            Triple(autoOpenLastList, selectListAfterAdd, showSearchCategories)
         },
         combine(
+            settingsRepository.fullWidthStrikethrough,
             settingsRepository.dynamicColor,
             settingsRepository.seedHue,
-            settingsRepository.themeMode,
-        ) { dynamicColor, seedHue, themeMode ->
-            Triple(dynamicColor, seedHue, themeMode)
+        ) { fullWidthStrikethrough, dynamicColor, seedHue ->
+            Triple(fullWidthStrikethrough, dynamicColor, seedHue)
         },
         combine(
+            settingsRepository.themeMode,
             settingsRepository.pureBlack,
             settingsRepository.crashReporting,
-            settingsRepository.crashDisableCount,
-        ) { pureBlack, crashReporting, crashDisableCount ->
-            Triple(pureBlack, crashReporting, crashDisableCount)
+        ) { themeMode, pureBlack, crashReporting ->
+            Triple(themeMode, pureBlack, crashReporting)
         },
         combine(
+            settingsRepository.crashDisableCount,
             settingsRepository.searchStartOfWordsOnly,
             settingsRepository.titleCaseInput,
-        ) { searchStartOfWordsOnly, titleCaseInput ->
-            searchStartOfWordsOnly to titleCaseInput
+        ) { crashDisableCount, searchStartOfWordsOnly, titleCaseInput ->
+            Triple(crashDisableCount, searchStartOfWordsOnly, titleCaseInput)
         },
-    ) { prefs, appearance, other, misc ->
-        val (autoOpenLastList, showSearchCategories, fullWidthStrikethrough) = prefs
-        val (dynamicColor, seedHue, themeMode) = appearance
-        val (pureBlack, crashReporting, crashDisableCount) = other
-        val (searchStartOfWordsOnly, titleCaseInput) = misc
+    ) { prefs, display, system, misc ->
+        val (autoOpenLastList, selectListAfterAdd, showSearchCategories) = prefs
+        val (fullWidthStrikethrough, dynamicColor, seedHue) = display
+        val (themeMode, pureBlack, crashReporting) = system
+        val (crashDisableCount, searchStartOfWordsOnly, titleCaseInput) = misc
         SettingsState(
             autoOpenLastList = autoOpenLastList,
+            selectListAfterAdd = selectListAfterAdd,
             showSearchCategories = showSearchCategories,
             titleCaseInput = titleCaseInput,
             searchStartOfWordsOnly = searchStartOfWordsOnly,
@@ -84,6 +87,12 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
     fun setAutoOpenLastList(enabled: Boolean) {
         viewModelScope.launch {
             settingsRepository.setAutoOpenLastList(enabled)
+        }
+    }
+
+    fun setSelectListAfterAdd(enabled: Boolean) {
+        viewModelScope.launch {
+            settingsRepository.setSelectListAfterAdd(enabled)
         }
     }
 
