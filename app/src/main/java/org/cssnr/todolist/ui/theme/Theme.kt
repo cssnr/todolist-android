@@ -4,13 +4,16 @@ import android.os.Build
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.dynamicDarkColorScheme
 import androidx.compose.material3.dynamicLightColorScheme
+import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import com.materialkolor.rememberDynamicColorScheme
 import org.cssnr.todolist.data.SettingsRepository
+import org.cssnr.todolist.data.ThemeMode
 
 /**
  * Whether this device can supply Material You's dynamic colors.
@@ -35,14 +38,38 @@ val dynamicColorSupported: Boolean
  * the app supports.
  */
 @Composable
-fun colorSchemeFor(dynamic: Boolean, seedColor: Color, darkTheme: Boolean): ColorScheme {
-    return if (dynamic && dynamicColorSupported) {
-        val context = LocalContext.current
-        if (darkTheme) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
-    } else {
-        rememberDynamicColorScheme(seedColor = seedColor, isDark = darkTheme)
+fun colorSchemeFor(
+    dynamic: Boolean,
+    seedColor: Color,
+    darkTheme: Boolean,
+    pureBlack: Boolean = false,
+): ColorScheme {
+    val base = when {
+        dynamic && dynamicColorSupported -> {
+            val context = LocalContext.current
+            if (darkTheme) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
+        }
+
+        // The baseline builders return the untouched Material 3 baseline with no overrides.
+        dynamic -> if (darkTheme) darkColorScheme() else lightColorScheme()
+
+        else -> rememberDynamicColorScheme(seedColor = seedColor, isDark = darkTheme)
     }
+    return if (pureBlack && darkTheme) base.toPureBlack() else base
 }
+
+private fun ColorScheme.toPureBlack(): ColorScheme = copy(
+    background = Color.Black,
+    surface = Color.Black,
+    surfaceDim = Color.Black,
+    surfaceBright = Color.Black,
+    surfaceContainerLowest = Color.Black,
+    surfaceContainerLow = Color(0xFF0A0A0A),
+    surfaceContainer = Color(0xFF121212),
+    surfaceContainerHigh = Color(0xFF1A1A1A),
+    surfaceContainerHighest = Color(0xFF222222),
+    surfaceVariant = Color(0xFF1A1A1A),
+)
 
 /**
  * The vivid seed color for a hue on the picker ramp (saturation and value fixed at 1).
@@ -57,13 +84,21 @@ fun TodoListTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
     dynamic: Boolean = true,
     seedHue: Float = SettingsRepository.DEFAULT_SEED_HUE,
+    themeMode: ThemeMode = ThemeMode.SYSTEM,
+    pureBlack: Boolean = false,
     content: @Composable () -> Unit,
 ) {
+    val resolvedDark = when (themeMode) {
+        ThemeMode.SYSTEM -> darkTheme
+        ThemeMode.DARK -> true
+        ThemeMode.LIGHT -> false
+    }
     MaterialTheme(
         colorScheme = colorSchemeFor(
             dynamic = dynamic,
             seedColor = seedColorForHue(seedHue),
-            darkTheme = darkTheme,
+            darkTheme = resolvedDark,
+            pureBlack = pureBlack,
         ),
         typography = Typography,
         content = content,

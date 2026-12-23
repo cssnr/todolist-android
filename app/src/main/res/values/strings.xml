@@ -27,6 +27,13 @@
     <string name="settings_search_start_of_words_only_summary">Only match from the start items</string>
     <string name="settings_full_width_strikethrough">Full Width Strikethrough</string>
     <string name="settings_full_width_strikethrough_summary">Strike line across the whole row</string>
+    <string name="settings_theme_mode">Theme</string>
+    <string name="settings_theme_mode_summary">Choose light, dark, or follow system</string>
+    <string name="settings_theme_system">System</string>
+    <string name="settings_theme_dark">Dark</string>
+    <string name="settings_theme_light">Light</string>
+    <string name="settings_pure_black">Pure Black</string>
+    <string name="settings_pure_black_summary">True black background (OLED)</string>
     <string name="settings_dynamic_color">Dynamic Theme</string>
     <string name="settings_dynamic_color_summary">Follow your system theme</string>
     <string name="settings_seed_color">Theme Color</string>
