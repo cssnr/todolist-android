@@ -2,6 +2,7 @@
 
 import android.content.Intent
 import android.graphics.BitmapFactory
+import android.provider.Settings
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -103,7 +104,15 @@ fun AboutScreen(
             Box(
                 modifier = Modifier
                     .size(96.dp)
-                    .clip(RoundedCornerShape(24.dp)),
+                    .clip(RoundedCornerShape(24.dp))
+                    .clickable {
+                        context.startActivity(
+                            Intent(
+                                Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                                "package:${context.packageName}".toUri(),
+                            )
+                        )
+                    },
                 contentAlignment = Alignment.Center,
             ) {
                 Image(
