@@ -107,9 +107,10 @@ fun AboutScreen(
                     .clip(RoundedCornerShape(24.dp))
                     .clickable {
                         context.startActivity(
-                            Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS).apply {
-                                data = "package:${context.packageName}".toUri()
-                            }
+                            Intent(
+                                Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                                "package:${context.packageName}".toUri(),
+                            )
                         )
                     },
                 contentAlignment = Alignment.Center,
